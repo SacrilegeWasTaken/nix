@@ -28,7 +28,7 @@
 
     homebrew-core = { url = "github:homebrew/homebrew-core"; flake = false; };
     homebrew-cask = { url = "github:homebrew/homebrew-cask"; flake = false; };
-    nikitabobko-tap = { url = "github:nikitabobko/homebrew-tap"; flake = false; };
+    nikitabobko-tap = { url = "git+https://github.com/nikitabobko/homebrew-tap.git"; flake = false; };
     sacrilegewastaken-tap = { url = "git+ssh://git@codeberg.org/sacrilegewastaken/tap.git"; flake = false; };
   };
 

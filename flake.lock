@@ -93,17 +93,17 @@
     "nikitabobko-tap": {
       "flake": false,
       "locked": {
-        "lastModified": 1791286232,
-        "narHash": "sha256-Zsi4MqzCSUlx7Nfx7hkqafC4iyPAHZRDzL0xobOBNo8=",
-        "owner": "nikitabobko",
-        "repo": "homebrew-tap",
-        "rev": "086fa55e376037f28bd959a274f588c65296c1f1",
-        "type": "github"
+        "lastModified": 1797339211,
+        "narHash": "sha256-WNphqAbMMUkYnxkI/kSeOn2SONo0MmRiGc7//vDiZ1g=",
+        "ref": "refs/heads/main",
+        "rev": "5fa4e4b787bdfaa9728e9d2c17cc844d4aa07532",
+        "revCount": 106,
+        "type": "git",
+        "url": "https://github.com/nikitabobko/homebrew-tap.git"
       },
       "original": {
-        "owner": "nikitabobko",
-        "repo": "homebrew-tap",
-        "type": "github"
+        "type": "git",
+        "url": "https://github.com/nikitabobko/homebrew-tap.git"
       }
     },
     "nix-darwin": {
