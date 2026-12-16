@@ -1,7 +1,22 @@
 # Homebrew taps, casks, and App Store applications.
-{ config, pkgs, ... }:
+{ config, lib, ... }:
 
+let
+  olovebarCask = "olovebar@0.7.0";
+  previousOlovebarCask = "olovebar@0.6.0";
+  brew = lib.escapeShellArg "${config.homebrew.prefix}/bin/brew";
+  brewAsUser = "sudo --user=${lib.escapeShellArg config.homebrew.user} --set-home env HOMEBREW_NO_AUTO_UPDATE=1 ${brew}";
+in
 {
+  # Both casks install OLoveBar.app. Bundle installs before cleanup, so remove
+  # the old cask without zapping its data after the new download is available.
+  system.activationScripts.homebrew.text = lib.mkBefore ''
+    if [ -x ${brew} ] && ${brewAsUser} list --cask --versions ${previousOlovebarCask} >/dev/null; then
+      ${brewAsUser} fetch --cask ${olovebarCask}
+      ${brewAsUser} uninstall --cask ${previousOlovebarCask}
+    fi
+  '';
+
   homebrew = {
     enable = true;
     greedyCasks = true;
@@ -38,7 +53,7 @@
       { name = "raycast"; greedy = false; }
       "orbstack"
       "aerospace"
-      "olovebar@0.6.0"
+      olovebarCask
     ];
     masApps = {
       # "Amphetamine" = 937984704;
