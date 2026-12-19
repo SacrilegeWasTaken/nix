@@ -10,7 +10,7 @@ in
 {
   # Both casks install OLoveBar.app. Bundle installs before cleanup, so remove
   # the old cask without zapping its data after the new download is available.
-  system.activationScripts.homebrew.text = lib.mkBefore ''
+  system.activationScripts.homebrew.text = lib.mkOrder 750 ''
     if [ -x ${brew} ] && ${brewAsUser} list --cask --versions ${previousOlovebarCask} >/dev/null; then
       ${brewAsUser} fetch --cask ${olovebarCask}
       ${brewAsUser} uninstall --cask ${previousOlovebarCask}
