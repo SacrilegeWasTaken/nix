@@ -214,11 +214,11 @@
     "sacrilegewastaken-tap": {
       "flake": false,
       "locked": {
-        "lastModified": 1797853558,
-        "narHash": "sha256-m+COpR2ij21Hmh+hPdQA1qfshUxpF5I0UvdtUpKyxMU=",
+        "lastModified": 1797859839,
+        "narHash": "sha256-iq+faCiqJfeij+SoL6+mzS6puXzaGQ7HETvErXCrCw8=",
         "ref": "refs/heads/main",
-        "rev": "b6e19073adbcf73ac1dce652ab602080f0a17796",
-        "revCount": 34,
+        "rev": "972da4ec73b95f528131d2bb10968eb5c989c272",
+        "revCount": 36,
         "type": "git",
         "url": "ssh://git@codeberg.org/sacrilegewastaken/tap.git"
       },

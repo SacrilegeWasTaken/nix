@@ -2,8 +2,8 @@
 { config, lib, ... }:
 
 let
-  olovebarCask = "olovebar@1.0.0";
-  previousOlovebarCask = "olovebar@0.8.0";
+  olovebarCask = "olovebar@1.1.0-stable";
+  previousOlovebarCask = "olovebar@1.0.0";
   brew = lib.escapeShellArg "${config.homebrew.prefix}/bin/brew";
   brewAsUser = "sudo --user=${lib.escapeShellArg config.homebrew.user} --set-home env HOMEBREW_NO_AUTO_UPDATE=1 ${brew}";
 in
