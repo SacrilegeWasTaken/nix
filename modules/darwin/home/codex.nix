@@ -26,9 +26,71 @@ let
   lldbMcpServer = pkgs.callPackage ../../../pkgs/lldb-mcp.nix { };
   supercodexSkills = pkgs.callPackage ../../../pkgs/supercodex-skills.nix { };
 
-  # stdio servers, keyed by the [mcp_servers.<name>] table name. `env_vars`
+  # Publisher currently implements an older, stateless MCP discovery method.
+  # Adapt initialization locally and read the API token from Keychain at runtime.
+  publisherMcp = pkgs.writeScript "publisher-mcp" ''
+    #!${pkgs.python3}/bin/python3
+    import json
+    import subprocess
+    import sys
+    import urllib.error
+    import urllib.request
+
+    def reply(message):
+        print(json.dumps(message, separators=(",", ":")), flush=True)
+
+    def error(request_id, message):
+        reply({"jsonrpc": "2.0", "id": request_id, "error": {"code": -32603, "message": message}})
+
+    for line in sys.stdin:
+        request_id = None
+        try:
+            request = json.loads(line)
+            request_id = request.get("id")
+            method = request.get("method")
+            if request_id is None:
+                continue
+            if method == "initialize":
+                version = request.get("params", {}).get("protocolVersion", "2025-03-26")
+                reply({"jsonrpc": "2.0", "id": request_id, "result": {
+                    "protocolVersion": version, "capabilities": {"tools": {}},
+                    "serverInfo": {"name": "publisher", "version": "0.1.0"},
+                }})
+                continue
+            if method == "ping":
+                reply({"jsonrpc": "2.0", "id": request_id, "result": {}})
+                continue
+            if method not in ("tools/list", "tools/call"):
+                reply({"jsonrpc": "2.0", "id": request_id, "error": {"code": -32601, "message": "Method not found"}})
+                continue
+            token = subprocess.check_output(
+                ["/usr/bin/security", "find-generic-password", "-s", "me.itsleo.publisher.api", "-a", "Publisher API", "-w"],
+                text=True, stderr=subprocess.DEVNULL,
+            ).strip()
+            http_request = urllib.request.Request(
+                "https://share.itsleo.me/mcp", data=json.dumps(request).encode(),
+                headers={"Authorization": "Bearer " + token, "Content-Type": "application/json", "User-Agent": "Mozilla/5.0"},
+            )
+            with urllib.request.urlopen(http_request, timeout=60) as response:
+                reply(json.load(response))
+        except urllib.error.HTTPError as exc:
+            if request_id is not None:
+                error(request_id, "Publisher returned HTTP " + str(exc.code))
+        except Exception:
+            if request_id is not None:
+                error(request_id, "Publisher MCP request failed; check Keychain access and connectivity")
+  '';
+
+  # MCP servers, keyed by the [mcp_servers.<name>] table name. `env_vars`
   # names ambient vars codex should copy into the server's launch environment.
   mcpServers = {
+    learning-platform = {
+      url = "https://platform.itsleo.me/mcp";
+    };
+    publisher = {
+      command = "${publisherMcp}";
+      args = [ ];
+    };
     context7 = {
       command = "${pkgs.nodejs}/bin/npx";
       args = [ "-y" "@upstash/context7-mcp@latest" ];
