@@ -71,6 +71,15 @@
   part of the change.
 - Reply in the chat in Russian, unless explicitly asked to switch languages.
 
+# Publisher
+- When asked to work with the Publisher service, use https://share.itsleo.me and read
+  its authenticated agent instructions at `/integrations/api/instructions` before publishing.
+- On this Mac, retrieve the Publisher API token from macOS Keychain with service
+  `me.itsleo.publisher.api` and account `Publisher API`. Use it as a Bearer token;
+  never print it or include it in chat, files, shell history, URLs, or logs.
+- The token grants access to all publications, including deletion. Obtain it only for
+  authorized Publisher tasks and respect any macOS Keychain access prompt.
+
 # Notifications (macOS)
 - If the user's message ends with `--notify`, you MUST send a macOS notification the moment
   the requested work finishes — script completed, build succeeded or failed, implementation
