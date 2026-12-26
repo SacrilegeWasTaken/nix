@@ -26,8 +26,8 @@ let
   lldbMcpServer = pkgs.callPackage ../../../pkgs/lldb-mcp.nix { };
   supercodexSkills = pkgs.callPackage ../../../pkgs/supercodex-skills.nix { };
 
-  # Publisher currently implements an older, stateless MCP discovery method.
-  # Adapt initialization locally and read the API token from Keychain at runtime.
+  # Forward discovery and initialization to Publisher so its catalog and instructions stay current.
+  # Only this stdio adapter reads the API token from Keychain.
   publisherMcp = pkgs.writeScript "publisher-mcp" ''
     #!${pkgs.python3}/bin/python3
     import json
@@ -35,6 +35,12 @@ let
     import sys
     import urllib.error
     import urllib.request
+
+    class NoRedirects(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            return None
+
+    client = urllib.request.build_opener(NoRedirects)
 
     def reply(message):
         print(json.dumps(message, separators=(",", ":")), flush=True)
@@ -50,32 +56,40 @@ let
             method = request.get("method")
             if request_id is None:
                 continue
-            if method == "initialize":
-                version = request.get("params", {}).get("protocolVersion", "2025-03-26")
-                reply({"jsonrpc": "2.0", "id": request_id, "result": {
-                    "protocolVersion": version, "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "publisher", "version": "0.1.0"},
-                }})
-                continue
-            if method == "ping":
-                reply({"jsonrpc": "2.0", "id": request_id, "result": {}})
-                continue
-            if method not in ("tools/list", "tools/call"):
+            if method not in ("initialize", "server/discover", "ping", "tools/list", "tools/call"):
                 reply({"jsonrpc": "2.0", "id": request_id, "error": {"code": -32601, "message": "Method not found"}})
                 continue
             token = subprocess.check_output(
                 ["/usr/bin/security", "find-generic-password", "-s", "me.itsleo.publisher.api", "-a", "Publisher API", "-w"],
                 text=True, stderr=subprocess.DEVNULL,
             ).strip()
+            params = request.get("params") or {}
+            version = params.get("_meta", {}).get("io.modelcontextprotocol/protocolVersion")
+            headers = {
+                "Authorization": "Bearer " + token, "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream", "User-Agent": "Publisher-MCP",
+            }
+            if version:
+                headers["MCP-Protocol-Version"] = version
+                headers["Mcp-Method"] = method
+                if method == "tools/call":
+                    headers["Mcp-Name"] = params["name"]
             http_request = urllib.request.Request(
                 "https://share.itsleo.me/mcp", data=json.dumps(request).encode(),
-                headers={"Authorization": "Bearer " + token, "Content-Type": "application/json", "User-Agent": "Mozilla/5.0"},
+                headers=headers,
             )
-            with urllib.request.urlopen(http_request, timeout=60) as response:
+            with client.open(http_request, timeout=60) as response:
                 reply(json.load(response))
         except urllib.error.HTTPError as exc:
             if request_id is not None:
-                error(request_id, "Publisher returned HTTP " + str(exc.code))
+                try:
+                    failure = json.load(exc)
+                except (ValueError, OSError):
+                    failure = None
+                if isinstance(failure, dict) and failure.get("id") == request_id and isinstance(failure.get("error"), dict):
+                    reply(failure)
+                else:
+                    error(request_id, "Publisher returned HTTP " + str(exc.code))
         except Exception:
             if request_id is not None:
                 error(request_id, "Publisher MCP request failed; check Keychain access and connectivity")
