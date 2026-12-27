@@ -24,7 +24,7 @@
 
 let
   # Codex counts concurrent subagents separately from the coordinator.
-  maxConcurrentSubagents = 8;
+  maxConcurrentSubagents = 12;
   lldbMcpServer = pkgs.callPackage ../../../pkgs/lldb-mcp.nix { };
   supercodexSkills = pkgs.callPackage ../../../pkgs/supercodex-skills.nix { };
 
