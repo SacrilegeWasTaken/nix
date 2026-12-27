@@ -1,6 +1,6 @@
 # Declarative OpenAI Codex user configuration. The Codex executable is installed
-# separately; Home Manager owns the shared MCP server set, instructions, and
-# generated skills under ~/.codex.
+# separately. Home Manager owns the shared MCP server set, agent concurrency,
+# instructions and generated skills under ~/.codex.
 #
 # MCP -- mirrors the Claude Code server set (context7, sequential-thinking,
 # playwright, serena, tavily, lldb). Written into ~/.codex/config.toml under [mcp_servers.*] on every
@@ -23,6 +23,8 @@
 { config, pkgs, lib, ... }:
 
 let
+  # Codex counts concurrent subagents separately from the coordinator.
+  maxConcurrentSubagents = 8;
   lldbMcpServer = pkgs.callPackage ../../../pkgs/lldb-mcp.nix { };
   supercodexSkills = pkgs.callPackage ../../../pkgs/supercodex-skills.nix { };
 
@@ -164,6 +166,10 @@ let
             pass
 
         data["mcp_servers"] = servers
+        agents = data.setdefault("agents", {})
+        agents.pop("max_threads", None)  # Legacy alias for the same setting.
+        agents["max_concurrent_threads_per_session"] = ${toString maxConcurrentSubagents}
+
         fallback_filenames = data.setdefault("project_doc_fallback_filenames", [])
         if "CLAUDE.md" not in fallback_filenames:
             fallback_filenames.append("CLAUDE.md")
