@@ -74,6 +74,9 @@
 # Publisher
 - When asked to work with the Publisher service, use https://share.itsleo.me and read
   its authenticated agent instructions at `/integrations/api/instructions` before publishing.
+- For direct HTTP requests to Publisher, set a descriptive `User-Agent` such as
+  `Codex-Publisher-Client/1.0`. Cloudflare rejects Python urllib's default agent
+  with HTTP 403 and error 1010. Prefer the Publisher MCP tools when available.
 - On this Mac, retrieve the Publisher API token from macOS Keychain with service
   `me.itsleo.publisher.api` and account `Publisher API`. Use it as a Bearer token;
   never print it or include it in chat, files, shell history, URLs, or logs.
