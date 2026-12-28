@@ -4,6 +4,6 @@
 
 {
   nix.gc.automatic = true;
-  nix.gc.options = "--delete-older-than 2d";
+  nix.gc.options = "--delete-old";
   nix.optimise.automatic = true;
 }
