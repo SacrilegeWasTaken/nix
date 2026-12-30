@@ -107,6 +107,15 @@ let
       command = "${publisherMcp}";
       args = [ ];
     };
+    publisher-oauth = {
+      url = "https://share.itsleo.me/mcp";
+    };
+    lifehub = {
+      url = "https://lifehub-mcp.itsleo.me/mcp";
+    };
+    pulse = {
+      url = "https://health.itsleo.me/mcp";
+    };
     context7 = {
       command = "${pkgs.nodejs}/bin/npx";
       args = [ "-y" "@upstash/context7-mcp@latest" ];
