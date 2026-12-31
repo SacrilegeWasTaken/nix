@@ -111,7 +111,7 @@ let
       url = "https://share.itsleo.me/mcp";
     };
     lifehub = {
-      url = "https://lifehub-mcp.itsleo.me/mcp";
+      url = "https://hub.itsleo.me/mcp";
     };
     pulse = {
       url = "https://health.itsleo.me/mcp";
